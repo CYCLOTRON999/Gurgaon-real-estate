@@ -1,0 +1,126 @@
+<div id="nest">
+<header>
+  <div class="wrap topline">
+    <button class="brand" data-go="home" aria-label="Nestwise home">
+      <svg width="38" height="40" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M3 35V16L20 4l17 12v19H25V22l-5-4-5 4v13Z" stroke="#11634e" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M9 35V19l11-8 11 8v16" stroke="#11634e" stroke-width="3.5" stroke-linejoin="round"/>
+      </svg>Nestwise
+    </button>
+    <nav aria-label="Main pages">
+      <button data-go="home" class="active"><i data-icon="home"></i>Home</button>
+      <button data-go="estimate"><i data-icon="calc"></i>Price estimator</button>
+      <button data-go="market"><i data-icon="chart"></i>Market insights</button>
+      <button data-go="analytics"><i data-icon="map"></i>Analytics</button>
+    </nav>
+    <button class="saved" id="saved"><i data-icon="bookmark"></i>Saved<span id="count">0</span></button>
+  </div>
+</header>
+<main id="home">
+  <section class="welcome">
+    <div class="wrap">
+      <div class="city"><i data-icon="pin"></i>Gurgaon, Haryana</div>
+      <h1>What’s your home<br>worth in <em>Gurgaon?</em></h1>
+      <p>Estimate the asking price of a flat or house and compare it with listings in your neighbourhood.</p>
+      <div class="home-actions">
+        <button class="primary" data-go="estimate">Estimate my property <i data-icon="arrow"></i></button>
+        <button class="link" data-go="market"><i data-icon="chart"></i>Explore the market</button>
+      </div>
+    </div>
+  </section>
+  <section class="overview" aria-label="Gurgaon listing data">
+    <div class="wrap">
+      <div><i data-icon="building"></i><span><b id="listing-count"></b>Property listings</span></div>
+      <div><i data-icon="pin"></i><span><b id="location-count"></b>Localities</span></div>
+      <div><i data-icon="tag"></i><span><b id="median-price"></b>Median asking price</span></div>
+      <div><i data-icon="area"></i><span><b id="median-rate"></b>Median per sq ft</span></div>
+    </div>
+  </section>
+  <section class="wrap spotlight">
+    <div class="between">
+      <h2>Locality spotlight</h2>
+      <button class="link" data-go="market">View all localities <i data-icon="arrow"></i></button>
+    </div>
+    <p>Compare median asking prices in the four localities with the most listings in this dataset.</p>
+    <div id="featured"></div>
+  </section>
+</main>
+<section class="hero" hidden>
+  <div class="wrap">
+    <div class="city"><i data-icon="pin"></i>Gurgaon, Haryana</div>
+    <h1>Property price <em>estimator</em></h1>
+    <p id="subtitle"></p>
+  </div>
+</section>
+<main class="wrap" id="estimate" hidden>
+  <form id="details" class="panel">
+    <div class="between"><h2>Property details</h2><button type="button" class="link reset" id="reset"><i data-icon="reset"></i>Reset</button></div>
+    <fieldset>
+      <legend>Property type</legend>
+      <div class="pair types">
+        <label><input type="radio" name="property_type" value="flat"><i data-icon="building"></i>Flat<span></span></label>
+        <label><input type="radio" name="property_type" value="house"><i data-icon="home"></i>House<span></span></label>
+      </div>
+    </fieldset>
+    <div class="pair">
+      <div class="field"><label for="sector">Sector / Locality</label>
+        <div class="control location"><i data-icon="pin"></i><input id="sector" name="sector" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="locations" autocomplete="off" required><i data-icon="down"></i>
+          <div id="locations" role="listbox" hidden></div>
+        </div>
+      </div>
+      <div class="field"><label for="area">Built-up area</label><div class="control"><i data-icon="area"></i><input id="area" name="built_up_area" type="number" step="any" inputmode="decimal" required><span>sq ft</span></div></div>
+    </div>
+    <div class="triple" id="counters"></div>
+    <div class="pair">
+      <div class="field"><label for="age">Property age</label><div class="control"><i data-icon="calendar"></i><select name="agePossession" id="age"></select><i data-icon="down"></i></div></div>
+      <div class="field"><label for="floor">Floor category</label><div class="control"><i data-icon="layers"></i><select name="floor_category" id="floor"></select><i data-icon="down"></i></div></div>
+    </div>
+    <fieldset><legend>Additional rooms</legend>
+      <div class="extras">
+        <label><input type="checkbox" name="servant room">Servant room</label>
+        <label><input type="checkbox" name="store room">Store room</label>
+      </div>
+    </fieldset>
+    <div role="alert" id="error" hidden></div>
+    <button type="submit" class="primary" id="submit">Estimate price <i data-icon="arrow"></i></button>
+  </form>
+  <aside>
+    <section class="valuation" id="valuation" aria-live="polite">
+      <div class="between"><div class="eyebrow" id="result-label">Estimated value</div><button id="save" aria-label="Save estimate" title="Save estimate"><i data-icon="bookmark"></i></button></div>
+      <div id="amount"></div>
+      <div id="rate"></div>
+      <div class="range">
+        <button class="explain" id="range-info">Estimated range <i data-icon="info"></i></button>
+        <div class="track"><span></span></div>
+        <div class="between"><strong id="low"></strong><strong id="high"></strong></div>
+      </div>
+    </section>
+    <section class="panel snapshot">
+      <h2><i data-icon="chart"></i><span id="snapshot-title"></span></h2>
+      <p id="sample"></p>
+      <div id="bars"></div>
+      <button class="link" id="explore">View market insights <i data-icon="arrow"></i></button>
+    </section>
+    <button id="about" class="explain"><i data-icon="info"></i>How is this estimate calculated?</button>
+  </aside>
+</main>
+<section class="wrap" id="market" hidden>
+  <div class="panel">
+    <div class="between filters">
+      <h2>Locality comparison</h2>
+      <div class="control"><select aria-label="Property type" id="type-filter"><option value="all">All properties</option><option value="flat">Flats</option><option value="house">Houses</option></select><i data-icon="down"></i></div>
+    </div>
+    <div class="metrics"></div>
+    <div class="between filters">
+      <div class="control"><i data-icon="search"></i><input type="search" placeholder="Find a sector or locality" id="search" aria-label="Find a sector or locality"></div>
+      <div class="control"><select id="sort" aria-label="Sort by"><option value="size">Most listings</option><option value="high">Highest median price</option><option value="low">Lowest median price</option><option value="rate">Highest price / sq ft</option></select><i data-icon="down"></i></div>
+    </div>
+    <div id="localities"></div>
+    <p class="fine">Medians describe the listings in this dataset. Small samples may be less representative. Select a locality to estimate a property there.</p>
+  </div>
+</section>
+<dialog aria-labelledby="dialog-title">
+  <div class="between"><h2 id="dialog-title"></h2><button aria-label="Close" id="close"><i data-icon="close"></i></button></div>
+  <div id="dialog-body"></div>
+</dialog>
+</div>
