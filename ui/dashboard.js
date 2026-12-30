@@ -49,10 +49,10 @@ export default function dashboard({parentElement,data,setTriggerValue,setStateVa
 
   function currentPage() {
     const page=window.location.hash.slice(1)
-    return ['estimate','market','analytics'].includes(page)?page:'home'
+    return ['estimate','market','analytics','insights'].includes(page)?page:'home'
   }
   function syncMap() {
-    const view=state.page==='analytics' ? (innerWidth<600?'mobile':'desktop') : 'off'
+    const view=state.page==='insights' ? 'insights' : state.page==='analytics' ? (innerWidth<600?'mobile':'desktop') : 'off'
     if (state.mapView!==view) {
       state.mapView=view
       setStateValue('map_view',view)
@@ -60,7 +60,7 @@ export default function dashboard({parentElement,data,setTriggerValue,setStateVa
   }
   function showPage(page) {
     state.page=page
-    root.classList.toggle('analytics',page==='analytics')
+    root.classList.toggle('analytics',page==='analytics'||page==='insights')
     state.mapView ??= data.map_view
     syncMap()
     const market=page==='market'
@@ -70,6 +70,10 @@ export default function dashboard({parentElement,data,setTriggerValue,setStateVa
     $('#estimate').hidden=page!=='estimate'
     $('.hero h1').innerHTML=market?'Market <em>insights</em>':'Property price <em>estimator</em>'
     $('#subtitle').textContent=market?'Compare asking prices across '+locations.length+' Gurgaon localities.':'Get a price estimate based on '+markets.all.summary.size.toLocaleString('en-IN')+' local property listings.'
+    if(page==='insights'){
+      $('.hero h1').innerHTML='Price <em>drivers</em>'
+      $('#subtitle').textContent='See how asking prices vary with space, room count and other home features.'
+    }
     if(page==='analytics'){
       $('.hero h1').innerHTML='Property <em>analytics</em>'
       $('#subtitle').textContent='Compare asking prices across Gurgaon by locality, built-up area and bedroom count.'

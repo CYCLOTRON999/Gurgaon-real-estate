@@ -49,3 +49,9 @@ Run [ml.ipynb](ml.ipynb) from the project directory using [requirements-training
 The final comparison uses five folds grouped by society. Independent homes are grouped by sector. The ten-input model avoids asking users to infer the luxury score or undocumented furnishing codes. Its mean log-price r2 was 0.84643. The mean absolute error was ₹64.96 lakh and the median absolute error was ₹29.12 lakh. Mean errors were larger for houses (₹1.42 crore) than flats (₹43.48 lakh).
 
 These scores describe previously unseen groups in the same dataset. Earlier tuning used this dataset too. Treat estimates as exploratory, especially for houses and properties with unusual dimensions. There is no validation against later sale prices.
+
+## Price drivers
+
+Open [Price drivers](http://localhost:8501/#insights) to compare an extra bedroom at fixed area with an upgrade that also changes the median area and bathroom count. Each group needs at least 10 listings. Location changes the example medians. The coefficients come from separate citywide OLS fits for flats and houses. The Other features tab shows individual comparisons.
+
+Install `requirements-training.txt` and run [insights.ipynb](insights.ipynb) from the project directory to refresh `models/insights_flat.csv` and `models/insights_house.csv`. The notebook removes duplicates and screens out areas below 200 sq ft, leaving 2,580 flats and 691 houses. The 95% intervals allow for clustering within societies and group independent homes by sector. These historical associations cannot establish the value of a renovation. The XGBoost pipeline runs separately.

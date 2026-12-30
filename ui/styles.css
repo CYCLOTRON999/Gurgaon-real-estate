@@ -307,3 +307,7 @@ button.table-row:hover{background:var(--pale)}
  nav button i{display:none}
  nav button{font-size:clamp(11px,3.18vw,14px);padding-inline:0}
 }
+
+@media(min-width:851px){nav{gap:clamp(10px,1.4vw,22px);margin-left:0}}
+@media(max-width:1150px){nav button i{display:none}}
+@media(max-width:600px){nav{overflow-x:auto;gap:14px}nav button{white-space:nowrap;flex-shrink:0}}

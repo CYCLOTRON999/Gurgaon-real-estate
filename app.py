@@ -7,6 +7,7 @@ import streamlit as st
 
 from predict import input_options, predict_price
 from geo_map import create_map
+from insights import show_insights
 from area_price import show_area_price
 from bhk_chart import show_bhk
 from budget_explorer import show_budget
@@ -156,3 +157,7 @@ if view.map_view in ("mobile", "desktop"):
 
     with st.container(key="distribution_panel"):
         show_distribution(mobile)
+
+if view.map_view == "insights":
+    with st.container(key="budget_panel"):
+        show_insights()
