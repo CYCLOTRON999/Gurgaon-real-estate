@@ -1,5 +1,7 @@
 # Nestwise · Gurgaon real estate
 
+[![Launch live app](https://img.shields.io/badge/Streamlit-Launch_live_app-11634e?style=for-the-badge&logo=streamlit&logoColor=white)](https://nestwise-gurgaon.streamlit.app/)
+
 ![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-28667A?logo=scikitlearn&logoColor=white)
