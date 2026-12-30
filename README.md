@@ -1,32 +1,127 @@
-# Nestwise · Gurgaon property price estimator
+# Nestwise · Gurgaon real estate
 
-## Run the Streamlit app
+![Python](https://img.shields.io/badge/Python-3776AB?logo=python&logoColor=white)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?logo=streamlit&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-28667A?logo=scikitlearn&logoColor=white)
+![XGBoost](https://img.shields.io/badge/XGBoost-135F4B)
+![Plotly](https://img.shields.io/badge/Plotly-26294F?logo=plotly&logoColor=white)
+![Statsmodels](https://img.shields.io/badge/Statsmodels-486782)
 
-Run these commands from the project directory on macOS or Linux. Skip the first command if you already have a virtual environment named `.venv`.
+**Where in Gurgaon could ₹1.5 crore buy a 3 BHK with at least 1,200 sq ft?** Nestwise finds 528 historical flat listings across 56 localities that met those criteria. Raising the budget by ₹10 lakh brings 71 more listings into view.
+
+Nestwise combines a price estimator, interactive maps and statistical analysis to explore **3,329 historical asking prices across 101 localities**. The data describe advertised prices. They do not establish current availability or completed sale prices.
+
+[Run locally](#run-locally) · [Explore the app](#explore-the-app) · [Model results](#model-results) · [Architecture](#architecture) · [Reproduce the analysis](#reproduce-the-analysis)
+
+![Nestwise home page with Gurgaon market overview](docs/home.png)
+
+## Explore the app
+
+| Page | What you can do |
+| --- | --- |
+| **Home** | See citywide figures and compare the four localities with the most listings. |
+| **Price estimator** | Enter ten property details to estimate an asking price, inspect a historical error range and save examples in your browser. |
+| **Market insights** | Compare median asking prices and rates per square foot. Select a locality to open it in the estimator. |
+| **Analytics → Overview** | Explore the sector map, area versus price, bedroom mix, price box plots and flat versus house distributions. |
+| **Analytics → Budget Explorer** | Filter by budget, property type, bedrooms and minimum area. Rank localities by matches, price or space and select a row to inspect the listings. |
+| **Price drivers** | Compare a change in bedroom count at fixed area with a typical upgrade that also changes area and bathrooms. |
+
+### From a budget to a shortlist
+
+![Budget Explorer with matching localities and the effect of increasing the budget](docs/budget.png)
+
+The green map shows where matching listings occur. The affordability and space highlights require at least five matches per locality. The full table includes smaller groups so you can inspect the evidence yourself.
+
+<details>
+<summary>View the estimator, market comparison and analytics map</summary>
+
+![Property form and estimated asking price](docs/estimator.png)
+
+![Locality comparison in Market insights](docs/market.png)
+
+![Sector map coloured by average asking price per square foot](docs/analytics.png)
+
+</details>
+
+### What the listings tell us
+
+- **Bedroom count and floor area tell different stories.** For flats, the fitted difference for one extra bedroom was +₹43.47 lakh before accounting for area. With area included, it was −₹0.56 lakh. The 95% interval spans −₹10.68 lakh to +₹9.56 lakh, so the data give no clear direction for a bedroom alone.
+- **A typical upgrade also adds space.** In the flat analysis, median area rises from 1,180 sq ft for a 2 BHK to 1,700 sq ft for a 3 BHK. Including the changes in area and bathrooms gives a modelled difference of +₹61.68 lakh. This is an illustrative comparison between homes, not a renovation return.
+- **The property mix matters.** Across the original listings, the median asking price was ₹1.42 crore for flats and ₹4.25 crore for houses. These groups differ in size and location, so the gap alone cannot isolate the effect of property type.
+
+![Price drivers comparing fixed area and typical home upgrades](docs/drivers.png)
+
+## Model results
+
+The [training notebook](ml.ipynb) compares regressors and uses Hyperopt to tune XGBoost. The final comparison evaluates two input sets using the same five cross-validation folds. Listings from one society stay in the same fold. Independent homes are grouped by sector.
+
+| XGBoost configuration | Mean R² on log1p(price) ↑ | Mean absolute error ↓ | Median absolute error ↓ |
+| --- | ---: | ---: | ---: |
+| 12 inputs | 0.84534 | ₹65.88 lakh | ₹29.89 lakh |
+| **10 inputs · used in Nestwise** | **0.84643** | **₹64.96 lakh** | **₹29.12 lakh** |
+
+[Saved validation results](models/validation.csv) · Errors are measured on the original price scale. The ten-input model performed similarly and lets users skip the luxury score and furnishing codes.
+
+Mean errors were larger for houses (₹1.42 crore) than flats (₹43.48 lakh). Earlier tuning used this dataset, and the evaluation covers unseen groups within it. Performance on future sales remains unknown.
+
+## Architecture
+
+```mermaid
+flowchart TD
+    A["3,329 historical listings"] --> B["ml.ipynb · 3,325 unique rows"]
+    B --> C["Preprocessing and tuned XGBoost"]
+    C --> D["Saved pipeline and input options"]
+    D --> E["predict.py"]
+    B --> F["model_data.csv"]
+    A --> G["insights.ipynb · 3,271 screened rows"]
+    G --> H["Flat and house OLS coefficients"]
+    A --> I["Plotly analytics and Budget Explorer"]
+    J["GMDA sector boundaries"] --> I
+    E --> K["Streamlit · app.py"]
+    F --> K
+    H --> K
+    I --> K
+    L["Custom interface · ui/"] --> K
+```
+
+## Run locally
+
+The repository includes the fitted models. You can run the app without training them. The exported pipeline was tested with Python 3.15.3. On macOS or Linux, run the following commands.
 
 ```sh
+git clone https://github.com/CYCLOTRON999/Gurgaon-real-estate.git
+cd Gurgaon-real-estate
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-Open [Home](http://localhost:8501/) for a city overview and a comparison of the four localities with the most listings. Choose **Estimate my property** or open the second tab, [Price estimator](http://localhost:8501/#estimate). The first estimate uses an example flat in Sector 69. Edit the fields and choose **Update estimate** to recalculate. The bookmark saves a property in this browser's local storage. Use **Saved** to reopen or remove it.
+Open [localhost:8501](http://localhost:8501/) while Streamlit is running. Keep [.streamlit/config.toml](.streamlit/config.toml) so the app can serve the local artwork. The CARTO basemap needs internet access.
 
-[Market insights](http://localhost:8501/#market) compares historical asking prices and price per square foot by locality. Choose a row to use that locality in the estimator. Small samples, especially individual houses, can give unreliable comparisons.
+## Reproduce the analysis
 
-[Analytics](http://localhost:8501/#analytics) maps the average `price_per_sqft` for each locality across all 3,329 rows in [data_viz1.csv](dataset/data_viz1.csv). Hover or tap to see average asking price, average built-up area and listing count. The estimator uses a separate table with four duplicates removed.
+Install the training dependencies and use this environment as your Jupyter kernel.
 
-[geo_map.py](geo_map.py) uses 97 [GMDA sector outlines](https://onemapdepts.gmda.gov.in/server/rest/services/onemap/Boundary_GMDA/MapServer/67) stored in [sectors.geojson](dataset/sectors.geojson). Sector 1 uses Manesar M1 based on its coordinates and society names. Gwal Pahari, Manesar, Sector 8 and Sector 9 use dots at the approximate CSV coordinates because their boundaries were unclear. The CARTO basemap requires internet access.
+```sh
+.venv/bin/python -m pip install -r requirements-training.txt jupyterlab
+.venv/bin/python -m jupyterlab
+```
 
-Below the map, [Area vs Price](area_price.py) shows individual listings coloured by bedroom count. Select multiple localities or bedroom counts, choose a property type and adjust the price and area ranges. The chart and summary update together while the map stays citywide. **Show median lines** marks the median area and asking price of matching listings. **Reset** restores all listings.
+| Workflow | Inputs and outputs |
+| --- | --- |
+| [Prediction notebook](ml.ipynb) | Removes four duplicates, fits the pipeline and exports the model, input options, [model data](dataset/model_data.csv) and validation scores. The ordinal [feature selection table](dataset/selected_features.csv) belongs to an earlier experiment. |
+| [Inference notebook](insights.ipynb) | Excludes 54 additional listings below 200 sq ft due to possible unit errors. Fits separate OLS models for 2,580 flats and 691 houses. Exports [flat](models/insights_flat.csv) and [house](models/insights_house.csv) coefficients. |
+| [Analytics](area_price.py) | Uses all rows in [data_viz1.csv](dataset/data_viz1.csv) for the [map](geo_map.py), [BHK breakdown](bhk_chart.py), [price comparisons](price_charts.py) and [budget search](budget_explorer.py). |
 
-The Streamlit entry point is [app.py](app.py). The form and charts are a Streamlit component in `ui/`. Keep `.streamlit/config.toml` with the project so Streamlit serves the local artwork in `static/`.
+The inference notebook checks correlation, variance inflation and residuals. Confidence intervals allow for clustering within societies, grouping independent houses by sector. The [Price drivers page](insights.py) uses citywide coefficients for each property type. Its locality selector changes the example medians and requires ten listings in each bedroom group. The area cutoff may exclude genuine small homes.
+
+The [map data](dataset/sectors.geojson) contain 97 [GMDA sector outlines](https://onemapdepts.gmda.gov.in/server/rest/services/onemap/Boundary_GMDA/MapServer/67). Sector 1 uses Manesar M1 based on coordinates and society names. Gwal Pahari, Manesar, Sector 8 and Sector 9 appear as approximate points because their boundary matches were unclear.
 
 ## Estimate ranges
 
 [estimate_ranges.py](estimate_ranges.py) calculates the 10th and 90th percentiles of actual listing price divided by out-of-fold prediction, separately for flats and houses. The app multiplies a prediction by these two ratios. This gives historical context for the model's error. Coverage for new homes is unknown. After retraining, run `.venv/bin/python estimate_ranges.py` to refresh `models/ranges.json` and restart Streamlit.
 
-## Model
+## Example prediction
 
 The tuned XGBoost pipeline estimates listing prices in **₹ crore**. Run the example from the project directory with `.venv/bin/python predict.py`. The sample flat in Sector 69 returns approximately ₹1.40 crore.
 
@@ -41,17 +136,3 @@ Import `input_options` and `predict_price` from `predict`. Use the option lists 
 - Keep `balcony` as text, including `"3+"`. Use 0 or 1 for each room flag.
 - Map floors 0–3 to `low rise`, 4–8 to `mid rise` and 9 or above to `high rise`.
 - The pipeline encodes the inputs and reverses the log transformation automatically. To display lakh, multiply the returned crore value by 100.
-
-## Training and evaluation
-
-Run [ml.ipynb](ml.ipynb) from the project directory using [requirements-training.txt](requirements-training.txt) in a Jupyter environment. The final section refits on 3,325 listings after removing four exact duplicates. It writes [model_data.csv](dataset/model_data.csv), both model files and [validation.csv](models/validation.csv). The earlier `selected_features.csv` is a separate ordinal encoding experiment. Only the final table matches the app inputs. Exclude `price` when predicting.
-
-The final comparison uses five folds grouped by society. Independent homes are grouped by sector. The ten-input model avoids asking users to infer the luxury score or undocumented furnishing codes. Its mean log-price r2 was 0.84643. The mean absolute error was ₹64.96 lakh and the median absolute error was ₹29.12 lakh. Mean errors were larger for houses (₹1.42 crore) than flats (₹43.48 lakh).
-
-These scores describe previously unseen groups in the same dataset. Earlier tuning used this dataset too. Treat estimates as exploratory, especially for houses and properties with unusual dimensions. There is no validation against later sale prices.
-
-## Price drivers
-
-Open [Price drivers](http://localhost:8501/#insights) to compare an extra bedroom at fixed area with an upgrade that also changes the median area and bathroom count. Each group needs at least 10 listings. Location changes the example medians. The coefficients come from separate citywide OLS fits for flats and houses. The Other features tab shows individual comparisons.
-
-Install `requirements-training.txt` and run [insights.ipynb](insights.ipynb) from the project directory to refresh `models/insights_flat.csv` and `models/insights_house.csv`. The notebook removes duplicates and screens out areas below 200 sq ft, leaving 2,580 flats and 691 houses. The 95% intervals allow for clustering within societies and group independent homes by sector. These historical associations cannot establish the value of a renovation. The XGBoost pipeline runs separately.
